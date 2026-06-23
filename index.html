@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>See TV - Live Channels Only</title>
+    <style>
+        :root {
+            --bg: #0a0e14;
+            --card: #131820;
+            --border: #1e2530;
+            --accent: #4da6ff;
+            --text: #b0b8c4;
+            --white: #e6edf3;
+            --red: #e5534b;
+            --green: #3fb950;
+            --gold: #d2991d;
+            --offline: #2a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            backdrop-filter: blur(12px);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #1a6bc4, #4da6ff);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-img svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .dev-credit {
+            font-size: 10px;
+            color: #6e7681;
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .dev-credit strong {
+            color: var(--accent);
+            font-size: 11px;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            min-width: 180px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 36px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            color: var(--white);
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6e7681;
+            pointer-events: none;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 8px 20px;
+            font-size: 11px;
+            color: #6e7681;
+            border-bottom: 1px solid var(--border);
+            background: #0d1117;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-item strong {
+            color: var(--accent);
+        }
+
+        .live-count {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .offline-count {
+            color: var(--red);
+        }
+
+        .checking-count {
+            color: var(--gold);
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .toggle-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: var(--border);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked+.toggle-slider {
+            background: var(--green);
+        }
+
+        input:checked+.toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 7px;
+            padding: 12px 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            flex-wrap: wrap;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-pill {
+            padding: 6px 14px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 11px;
+            white-space: nowrap;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .cat-pill:hover {
+            border-color: #5a6a80;
+            color: var(--white);
+        }
+
+        .cat-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Player */
+        .player-wrapper {
+            background: #000;
+            border-radius: 12px;
+            margin: 0 20px 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .now-playing {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--red);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            animation: pulse-badge 2s infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .back-btn {
+            padding: 6px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 11px;
+            display: none;
+            transition: all 0.2s;
+        }
+
+        .back-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--white);
+        }
+
+        video {
+            width: 100%;
+            max-height: 460px;
+            background: #000;
+            display: block;
+        }
+
+        .player-footer {
+            padding: 10px 16px;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stream-info {
+            font-size: 10px;
+            color: #6e7681;
+            word-break: break-all;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-retry {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-retry:hover {
+            background: #3b8fd9;
+        }
+
+        .btn-external {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-external:hover {
+            border-color: var(--accent);
+            color: var(--white);
+        }
+
+        /* Channel Grid */
+        .section-title {
+            padding: 0 20px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .count {
+            font-size: 10px;
+            color: #6e7681;
+            font-weight: 400;
+        }
+
+        .channel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 10px;
+            padding: 0 20px 20px;
+        }
+
+        .channel-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.25s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .channel-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        }
+
+        .channel-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(77, 166, 255, 0.2);
+        }
+
+        .channel-card.offline {
+            opacity: 0.4;
+            background: var(--offline);
+            border-color: #2a1a1a;
+            cursor: not-allowed;
+        }
+
+        .channel-card.offline:hover {
+            border-color: #3a2a2a;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .channel-card.checking {
+            opacity: 0.6;
+            border-color: var(--gold);
+        }
+
+        .channel-card.hidden-card {
+            display: none;
+        }
+
+        .channel-logo {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1f2b;
+            overflow: hidden;
+        }
+
+        .channel-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .channel-logo .logo-fallback {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            display: none;
+        }
+
+        .channel-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--white);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-meta {
+            font-size: 10px;
+            color: #6e7681;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .country-flag {
+            width: 14px;
+            height: 10px;
+            border-radius: 2px;
+            object-fit: cover;
+        }
+
+        /* Status Indicators */
+        .status-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .status-dot.live {
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse-dot 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: var(--red);
+        }
+
+        .status-dot.checking {
+            background: var(--gold);
+            animation: pulse-dot 1s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                box-shadow: 0 0 4px currentColor;
+            }
+            50% {
+                box-shadow: 0 0 12px currentColor, 0 0 20px currentColor;
+            }
+        }
+
+        .stream-type {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(77, 166, 255, 0.8);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .match-badge {
+            position: absolute;
+            top: 22px;
+            right: 8px;
+            background: var(--red);
+            color: #fff;
+            padding: 2px 7px;
+            border-radius: 8px;
+            font-size: 8px;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        /* Loading overlay on card */
+        .check-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            font-size: 10px;
+            color: var(--gold);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #6e7681;
+            font-size: 14px;
+            grid-column: 1 / -1;
+        }
+
+        /* Error Overlay */
+        .error-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .error-overlay.show {
+            display: flex;
+        }
+
+        .error-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px;
+            text-align: center;
+            max-width: 400px;
+            margin: 16px;
+        }
+
+        .error-icon svg {
+            margin-bottom: 12px;
+        }
+
+        .error-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .error-msg {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .error-contact {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .btn-close-error {
+            padding: 9px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 14px;
+            font-size: 12px;
+        }
+
+        /* Loading */
+        .loading-spinner {
+            display: none;
+            width: 26px;
+            height: 26px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 16px auto;
+        }
+
+        .loading-spinner.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            padding: 11px 22px;
+            color: var(--white);
+            font-size: 12px;
+            z-index: 999;
+            animation: slideUp 0.3s ease;
+            font-weight: 500;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Refresh button */
+        .btn-refresh-all {
+            padding: 5px 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .btn-refresh-all:hover {
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            .channel-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 7px;
+                padding: 0 10px 16px;
+            }
+            .channel-card {
+                padding: 8px;
+            }
+            .channel-logo {
+                width: 38px;
+                height: 38px;
+            }
+            .channel-name {
+                font-size: 10px;
+            }
+            .header {
+                padding: 8px 12px;
+            }
+            .logo-text {
+                font-size: 16px;
+            }
+            video {
+                max-height: 220px;
+            }
+            .player-wrapper {
+                margin: 0 10px 12px;
+            }
+            .categories {
+                padding: 8px 10px;
+                gap: 5px;
+            }
+            .cat-pill {
+                padding: 5px 10px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo-img">
+                <svg viewBox="0 0 24 24" fill="white"><rect x="2" y="3" width="20" height="14" rx="3" stroke="white" stroke-width="1.5" fill="none"/><line x1="7" y1="20" x2="17" y2="20" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="20" stroke="white" stroke-width="1.5"/></svg>
+            </div>
+            <div class="logo-text">See <span>TV</span></div>
+        </div>
+        <div class="search-box">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search live channels..." oninput="handleSearch()">
+        </div>
+        <div class="dev-credit">Developed By<br><strong>Mr. Abuhurira</strong></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <span class="stat-item">Total: <strong id="totalChannels">0</strong></span>
+        <span class="stat-item live-count">● Live: <strong id="liveCount">0</strong></span>
+        <span class="stat-item offline-count">● Offline: <strong id="offlineCount">0</strong></span>
+        <span class="stat-item checking-count">◉ Checking: <strong id="checkingCount">0</strong></span>
+        <button class="btn-refresh-all" onclick="checkAllChannels()" id="btnRefreshAll">🔄 Re-check All</button>
+        <div class="toggle-container">
+            <span class="toggle-label">Live Only</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="liveOnlyToggle" onchange="toggleLiveOnly()" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories" id="categories"></div>
+
+    <!-- Player -->
+    <div class="player-wrapper" id="playerWrapper">
+        <div class="player-header">
+            <span class="now-playing">
+                <span class="live-badge">● LIVE</span>
+                <span id="nowPlaying">Select a channel</span>
+            </span>
+            <button class="back-btn" id="backBtn" onclick="goBack()">
+                ← Back
+            </button>
+        </div>
+        <video id="videoPlayer" controls playsinline autoplay></video>
+        <div class="loading-spinner" id="loadingSpinner"></div>
+        <div class="player-footer">
+            <span class="stream-info" id="streamInfo">No stream selected</span>
+            <button class="btn btn-external" onclick="openExternal()" id="btnExternal" style="display:none;">Open External</button>
+            <button class="btn btn-retry" onclick="retryStream()">Retry</button>
+        </div>
+    </div>
+
+    <!-- Channels -->
+    <div class="section-title">Channels <span class="count" id="channelCount"></span></div>
+    <div class="channel-grid" id="channelGrid"></div>
+
+    <!-- Error -->
+    <div class="error-overlay" id="errorOverlay">
+        <div class="error-box">
+            <div class="error-icon">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#e5534b" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="error-title">Stream Unavailable</div>
+            <div class="error-msg">This channel is offline or cannot be loaded. It will be hidden until it comes back online.</div>
+            <div class="error-contact">Please contact <strong>Mr. Abuhurira</strong> for support.</div>
+            <button class="btn-close-error" onclick="closeError()">OK</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script>
+        // ==================== ALL CHANNELS DATA ====================
+        const ALL_CHANNELS = [
+            // FIFA World Cup
+            { id: 'fifa1', name: 'FIFA World Cup - Live', logo: 'https://cdn-icons-png.flaticon.com/512/1099/1099672.png',
+                category: 'FIFA World Cup', country: 'INT', url: '', type: 'HLS' },
+            { id: 'cctv5', name: 'CCTV-5 Sports', logo: 'https://i.imgur.com/Mut2omN.png', category: 'Sports', country: 'CN',
+                url: 'https://node1.olelive.com:6443/live/CCTV5HD/hls.m3u8', type: 'HLS' },
+            { id: 'cctv5p', name: 'CCTV-5+ Sports', logo: 'https://i.imgur.com/UNjmQVS.png', category: 'Sports', country: 'CN',
+                url: 'https://node1.olelive.com:6443/live/CCTV5PHD/hls.m3u8', type: 'HLS' },
+            { id: 'cbcsport', name: 'CBC Sport',
+                logo: 'https://upload.wikimedia.org/wikipedia/az/0/04/CBC_Sport_TV_loqo.png', category: 'Sports',
+                country: 'AZ', url: 'https://mn-nl.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8', type: 'HLS' },
+            { id: 'idmantv', name: 'Idman TV',
+                logo: 'https://upload.wikimedia.org/wikipedia/az/8/88/Idman_Azerbaycan_TV_loqo.png', category: 'Sports',
+                country: 'AZ', url: 'http://109.205.166.68/server124/idman_az/index.m3u8', type: 'HLS' },
+            { id: 'deportv', name: 'DeporTV', logo: 'https://i.imgur.com/iyYLNRt.png', category: 'Sports', country: 'AR',
+                url: 'https://5fb24b460df87.streamlock.net/live-cont.ar/deportv/playlist.m3u8', type: 'HLS' },
+            { id: 'orfsport', name: 'ORF Sport +', logo: 'https://i.imgur.com/MVNZ4gf.png', category: 'Sports', country: 'AT',
+                url: 'https://orfs.mdn.ors.at/out/u/orfs/q8c/manifest.m3u8', type: 'HLS' },
+            { id: 'ctsport', name: 'CT sport', logo: 'https://i.imgur.com/I2dltZW.png', category: 'Sports', country: 'CZ',
+                url: 'https://sktv.plainrock127.xyz/get.php?x=CTsport', type: 'HLS' },
+            { id: 'sportitalia', name: 'Sportitalia LIVE24', logo: 'https://i.imgur.com/hu56Ya5.png', category: 'Sports',
+                country: 'IT', url: 'https://di-g7ij0rwh.vo.lswcdn.net/sportitalia/silive24.smil/playlist.m3u8', type: 'HLS' },
+            { id: 'fuel-tv', name: 'FUEL TV', logo: 'https://i.imgur.com/4Lzo6M4.png', category: 'Sports', country: 'US',
+                url: 'https://fueltv-fueltv-6-it.samsung.wurl.com/manifest/playlist.m3u8', type: 'HLS' },
+            { id: 'motor1tv', name: 'Motor1TV', logo: 'https://i.imgur.com/UERYhO1.png', category: 'Sports', country: 'IT',
+                url: 'https://motorsportnetwork-motor1tv-1-it.samsung.wurl.tv/playlist.m3u8', type: 'HLS' },
+            { id: 'racing', name: 'Racing.com', logo: 'https://i.imgur.com/pma0OCf.png', category: 'Sports', country: 'AU',
+                url: 'https://racingvic-i.akamaized.net/hls/live/598695/racingvic/1500.m3u8', type: 'HLS' },
+            { id: 'sportoutdoor', name: 'SportOutdoor.tv', logo: 'https://i.imgur.com/fwOuEBl.png', category: 'Sports',
+                country: 'IT', url: 'https://gto2000-sportoutdoortv-1-it.samsung.wurl.tv/playlist.m3u8', type: 'HLS' },
+            { id: 'bikech', name: 'BIKE Channel', logo: 'https://i.imgur.com/4IzVSQI.png', category: 'Sports', country: 'IT',
+                url: 'https://stream.prod-01.milano.nxmedge.net/argocdn/bikechannel/video.m3u8', type: 'HLS' },
+            { id: 'm4sport', name: 'M4 Sport', logo: 'https://nb1.hu/uploads/news/3/31023.jpg', category: 'Sports',
+                country: 'HU',
+                url: 'https://c401-node62-cdn.connectmedia.hu/110110/5dd8dc6d853c9b7f94db85646ed44326/641177e3/index.m3u8',
+                type: 'HLS' },
+
+            // News
+            { id: 'aljazeera-ar', name: 'Al Jazeera Arabic', logo: 'https://i.imgur.com/BB93NQP.png',
+                category: 'News (Arabic)', country: 'QA', url: 'https://live-hls-web-aja.getaj.net/AJA/index.m3u8', type: 'HLS' },
+            { id: 'alarabiya', name: 'Al Arabiya',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Al-Arabiya_new_logo.svg/640px-Al-Arabiya_new_logo.svg.png',
+                category: 'News (Arabic)', country: 'AE',
+                url: 'https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8', type: 'HLS' },
+            { id: 'dw-ar', name: 'DW Arabic', logo: 'https://i.imgur.com/A1xzjOI.png', category: 'News (Arabic)',
+                country: 'DE', url: 'https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8', type: 'HLS' },
+            { id: 'cgtn-ar', name: 'CGTN Arabic', logo: 'https://i.imgur.com/fMsJYzl.png', category: 'News (Arabic)',
+                country: 'CN', url: 'https://news.cgtn.com/resource/live/arabic/cgtn-a.m3u8', type: 'HLS' },
+            { id: 'skynews-ar', name: 'Sky News Arabia',
+                logo: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/57/Sky_News_logo.svg/512px-Sky_News_logo.svg.png',
+                category: 'News (Arabic)', country: 'AE', url: 'https://stream.skynewsarabia.com/hls/sna.m3u8', type: 'HLS' },
+            { id: 'rt-ar', name: 'RT Arabic',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/512px-Russia-today-logo.svg.png',
+                category: 'News (Arabic)', country: 'RU', url: 'https://rt-arb.rttv.com/dvr/rtarab/playlist.m3u8', type: 'HLS' },
+            { id: 'aljazeera-en', name: 'Al Jazeera English', logo: 'https://i.imgur.com/BB93NQP.png', category: 'News',
+                country: 'QA', url: 'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8', type: 'HLS' },
+            { id: 'bbcnews', name: 'BBC News',
+                logo: 'https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-news-uk.png',
+                category: 'News', country: 'UK',
+                url: 'https://vs-hls-push-uk.live.fastly.md.bbci.co.uk/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/iptv_hd_abr_v1.m3u8',
+                type: 'HLS' },
+            { id: 'cnn-intl', name: 'CNN International',
+                logo: 'https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/cnn-us.png', category: 'News',
+                country: 'US',
+                url: 'https://turnerlive.warnermediacdn.com/hls/live/586495/cnngo/cnn_slate/VIDEO_0_3564000.m3u8', type: 'HLS' },
+            { id: 'dw-en', name: 'DW English', logo: 'https://i.imgur.com/A1xzjOI.png', category: 'News', country: 'DE',
+                url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8', type: 'HLS' },
+            { id: 'cgtn', name: 'CGTN', logo: 'https://i.imgur.com/fMsJYzl.png', category: 'News', country: 'CN',
+                url: 'https://news.cgtn.com/resource/live/english/cgtn-news.m3u8', type: 'HLS' },
+            { id: 'rt', name: 'Russia Today',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/512px-Russia-today-logo.svg.png',
+                category: 'News', country: 'RU', url: 'https://rt-glb.rttv.com/live/rtnews/playlist.m3u8', type: 'HLS' },
+            { id: 'i24news', name: 'i24 News',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/LOGO_i24NEWS.png/512px-LOGO_i24NEWS.png',
+                category: 'News', country: 'IL',
+                url: 'https://bcovlive-a.akamaihd.net/6e3dd61ac4c34d6f8fb9698b565b9f50/eu-central-1/5377161796001/playlist-all_dvr.m3u8',
+                type: 'HLS' },
+            { id: 'scrippsnews', name: 'Scripps News', logo: 'https://i.imgur.com/UfN6aAi.png', category: 'News', country: 'US',
+                url: 'https://content.uplynk.com/channel/4bb4901b934c4e029fd4c1abfc766c37.m3u8', type: 'HLS' },
+            { id: 'a2cnn', name: 'A2 CNN Albania', logo: 'https://i.imgur.com/TgO3Lzi.png', category: 'News', country: 'AL',
+                url: 'https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8', type: 'HLS' },
+            { id: 'news24al', name: 'News 24 Albania',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/News_24_%28Albania%29.svg/1024px-News_24_%28Albania%29.svg.png',
+                category: 'News', country: 'AL', url: 'https://tv.balkanweb.com/news24/livestream/playlist.m3u8', type: 'HLS' },
+            { id: 'oranews', name: 'Ora News', logo: 'https://i.imgur.com/ILZY5bJ.png', category: 'News', country: 'AL',
+                url: 'https://live1.mediadesk.al/oranews.m3u8', type: 'HLS' },
+
+            // Business
+            { id: 'bloomberg', name: 'Bloomberg TV', logo: 'https://i.imgur.com/OuogLHx.png', category: 'Business',
+                country: 'US', url: 'https://bloomberg.com/media-manifest/streams/us.m3u8', type: 'HLS' },
+            { id: 'bloomberg-eu', name: 'Bloomberg Europe', logo: 'https://i.imgur.com/OuogLHx.png', category: 'Business',
+                country: 'UK', url: 'https://bloomberg.com/media-manifest/streams/eu.m3u8', type: 'HLS' },
+
+            // Movies
+            { id: 'filmrise', name: 'FilmRise Movies', logo: 'https://i.imgur.com/jGzMaRD.png', category: 'Movies',
+                country: 'US', url: 'http://dai2.xumo.com/xumocdn/p=roku/amagi_hls_data_xumo1212A-filmrisefreemovies/CDN/playlist.m3u8',
+                type: 'HLS' },
+            { id: 'pluto-action', name: 'Pluto TV Action', logo: 'https://i.imgur.com/g8PCdh6.png', category: 'Movies',
+                country: 'US',
+                url: 'https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/561d7d484dc7c8770484914a/master.m3u8', type: 'HLS' },
+            { id: 'pluto-comedy', name: 'Pluto TV Comedy', logo: 'https://i.imgur.com/Pjs4lgs.png', category: 'Movies',
+                country: 'US',
+                url: 'https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5a4d3a00ad95e4718ae8d8db/master.m3u8', type: 'HLS' },
+            { id: 'pluto-drama', name: 'Pluto TV Drama', logo: 'https://i.imgur.com/B9srooj.png', category: 'Movies',
+                country: 'US',
+                url: 'https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5b4e92e4694c027be6ecece1/master.m3u8', type: 'HLS' },
+            { id: 'pluto-horror', name: 'Pluto TV Horror', logo: 'https://i.imgur.com/An93hAh.png', category: 'Movies',
+                country: 'US',
+                url: 'https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/569546031a619b8f07ce6e25/master.m3u8', type: 'HLS' },
+            { id: 'pluto-thrillers', name: 'Pluto TV Thrillers', logo: 'https://i.imgur.com/jyiFzG4.png',
+                category: 'Movies', country: 'US',
+                url: 'https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5b4e69e08291147bd04a9fd7/master.m3u8', type: 'HLS' },
+            { id: 'film-detective', name: 'Film Detective', logo: 'https://i.imgur.com/4aFLH9g.png', category: 'Movies',
+                country: 'US', url: 'https://dai.google.com/linear/hls/event/OYH9J7rZSK2fabKXWAYcfA/master.m3u8', type: 'HLS' },
+
+            // Music
+            { id: 'deluxemusic', name: 'DELUXE MUSIC', logo: 'https://i.imgur.com/E65GQN9.png', category: 'Music', country: 'DE',
+                url: 'https://sdn-global-live-streaming-packager-cache.3qsdn.com/13456/13456_264_live.m3u8', type: 'HLS' },
+            { id: 'deluxedance', name: 'DELUXE DANCE',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Deluxe_Dance_by_Kontor_Logo_2023.svg/666px-Deluxe_Dance_by_Kontor_Logo_2023.svg.png',
+                category: 'Music', country: 'DE', url: 'https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8',
+                type: 'HLS' },
+            { id: 'rtl1025', name: 'RTL 102.5 TV', logo: 'https://i.imgur.com/KdissvS.png', category: 'Music', country: 'IT',
+                url: 'https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tbbP8T1ZRPBL/playlist.m3u8', type: 'HLS' },
+            { id: 'radioitalia', name: 'Radio Italia TV', logo: 'https://i.imgur.com/4VCEJuJ.png', category: 'Music',
+                country: 'IT', url: 'https://radioitaliatv.akamaized.net/hls/live/2093117/RadioitaliaTV/master.m3u8', type: 'HLS' },
+
+            // Kids
+            { id: 'kika', name: 'KiKa',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kika_2012.svg/640px-Kika_2012.svg.png',
+                category: 'Kids', country: 'DE', url: 'https://kikageohls.akamaized.net/hls/live/2022693/livetvkika_de/master.m3u8',
+                type: 'HLS' },
+
+            // Documentary
+            { id: 'rtd', name: 'RT Documentary',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/512px-Russia-today-logo.svg.png',
+                category: 'Documentary', country: 'RU', url: 'https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8', type: 'HLS' },
+            { id: 'peertv-en', name: 'Peer TV South Tyrol', logo: 'https://www.peer.biz/peertv-iptv/peer-tv-south-tyrol.png',
+                category: 'Documentary', country: 'IT', url: 'https://iptv.peer.biz/live/peertv-en.m3u8', type: 'HLS' },
+            { id: 'peertv-it', name: 'Peer TV Alto Adige', logo: 'https://www.peer.biz/peertv-iptv/peer-tv-alto-adige.png',
+                category: 'Documentary', country: 'IT', url: 'https://iptv.peer.biz/live/peertv-it.m3u8', type: 'HLS' },
+
+            // Country channels
+            { id: 'kanali7', name: 'Kanali 7', logo: 'https://i.imgur.com/rL2v9pM.png', category: 'Albania', country: 'AL',
+                url: 'https://fe.tring.al/delta/105/out/u/1200_1.m3u8', type: 'HLS' },
+            { id: 'syri-tv', name: 'Syri TV', logo: 'https://i.imgur.com/4zVyj1M.png', category: 'Albania', country: 'AL',
+                url: 'https://stream.syritv.al/SyriTV/index.m3u8', type: 'HLS' },
+            { id: 'report-tv', name: 'Report TV', logo: 'https://i.imgur.com/yuRDJYY.png', category: 'Albania', country: 'AL',
+                url: 'https://deb10stream.duckdns.org/hls/stream.m3u8', type: 'HLS' },
+            { id: 'el-trece', name: 'El Trece', logo: 'https://i.imgur.com/ZK7AQFg.png', category: 'Argentina', country: 'AR',
+                url: 'https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8', type: 'HLS' },
+            { id: 'el-nueve', name: 'El Nueve', logo: 'https://i.imgur.com/EtcVSm4.png', category: 'Argentina', country: 'AR',
+                url: 'https://octubre-live.cdn.vustreams.com/live/channel09/live.isml/live.m3u8', type: 'HLS' },
+            { id: 'cbc-az', name: 'CBC Azerbaijan', logo: 'https://i.imgur.com/wVT0dwO.png', category: 'Azerbaijan',
+                country: 'AZ', url: 'https://stream.cbctv.az:5443/LiveApp/streams/cbctv.m3u8', type: 'HLS' },
+            { id: 'orf1', name: 'ORF 1', logo: 'https://i.imgur.com/ft2LuRl.jpg', category: 'Austria', country: 'AT',
+                url: 'https://orf1.mdn.ors.at/out/u/orf1/q8c/manifest.m3u8', type: 'HLS' },
+            { id: 'oe24', name: 'oe24', logo: 'https://i.imgur.com/8UTkcPn.png', category: 'Austria', country: 'AT',
+                url: 'https://varoe24live.sf.apa.at/oe24-live1/oe24.smil/chunklist_b1900000.m3u8', type: 'HLS' },
+            { id: 'abc-news-au', name: 'ABC News Australia', logo: 'https://i.imgur.com/BrW7gk8.png', category: 'Australia',
+                country: 'AU',
+                url: 'https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/6e1cc6d25ec0480ea099a5399d73bc4b/index.m3u8',
+                type: 'HLS' },
+            { id: 'bx1', name: 'BX1', logo: 'https://i.imgur.com/YjKqWru.png', category: 'Belgium', country: 'BE',
+                url: 'https://59959724487e3.streamlock.net/stream/live/playlist.m3u8', type: 'HLS' },
+            { id: 'rtrs', name: 'RTRS',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/RTRS_Logo.svg/640px-RTRS_Logo.svg.png',
+                category: 'Bosnia', country: 'BA', url: 'https://parh.rtrs.tv/tv/live/playlist.m3u8', type: 'HLS' },
+            { id: 'ajb', name: 'Al Jazeera Balkans', logo: 'https://i.imgur.com/Z1FB6wl.png', category: 'Bosnia', country: 'BA',
+                url: 'https://live-hls-web-ajb.getaj.net/AJB/index.m3u8', type: 'HLS' },
+            { id: 'hrt1', name: 'HRT 1', logo: 'https://upload.wikimedia.org/wikipedia/commons/1/1f/HRT1-logo.png',
+                category: 'Croatia', country: 'HR', url: 'https://webtvstream.bhtelecom.ba/hls9/hrt1_1200.m3u8', type: 'HLS' },
+            { id: 'ct1', name: 'CT 1', logo: 'https://i.imgur.com/qBlEbN3.png', category: 'Czech', country: 'CZ',
+                url: 'https://sktv.plainrock127.xyz/get.php?x=CT1', type: 'HLS' },
+            { id: 'dr1', name: 'DR1', logo: 'https://i.imgur.com/wEq8UnG.png', category: 'Denmark', country: 'DK',
+                url: 'https://drlive01texthls.akamaized.net/hls/live/2014186/drlive01text/master.m3u8', type: 'HLS' },
+            { id: 'etv', name: 'ETV', logo: 'https://i.imgur.com/5URjPgG.png', category: 'Estonia', country: 'EE',
+                url: 'http://sb.err.ee/live/etv.m3u8', type: 'HLS' },
+            { id: 'yle1', name: 'Yle TV1', logo: 'https://i.imgur.com/6yXZwUL.png', category: 'Finland', country: 'FI',
+                url: 'https://yletv.akamaized.net/hls/live/622365/yletv1fin/index.m3u8', type: 'HLS' },
+            { id: 'mtv3-fi', name: 'MTV3 Finland', logo: 'https://i.imgur.com/kNbmc8n.png', category: 'Finland', country: 'FI',
+                url: 'https://live-fi.tvkaista.net/mtv3/live.m3u8?src=freetv', type: 'HLS' },
+            { id: 'arte', name: 'Arte',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Arte_Logo_2017.svg/186px-Arte_Logo_2017.svg.png',
+                category: 'France', country: 'FR', url: 'https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8',
+                type: 'HLS' },
+            { id: 'tv5monde', name: 'TV5 Monde Info', logo: 'https://i.imgur.com/NcysrWH.png', category: 'France',
+                country: 'FR', url: 'https://ott.tv5monde.com/Content/HLS/Live/channel(info)/index.m3u8', type: 'HLS' },
+            { id: 'das-erste', name: 'Das Erste',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Das_Erste_2014.svg/640px-Das_Erste_2014.svg.png',
+                category: 'Germany', country: 'DE',
+                url: 'https://daserste-live.ard-mcdn.de/daserste/live/hls/de/master.m3u8', type: 'HLS' },
+            { id: 'zdf', name: 'ZDF',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/ZDF_logo.svg/640px-ZDF_logo.svg.png',
+                category: 'Germany', country: 'DE', url: 'http://zdf-hls-15.akamaized.net/hls/live/2016498/de/veryhigh/master.m3u8',
+                type: 'HLS' },
+            { id: 'welt', name: 'Welt',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Welt_TV_Logo_2016.svg/640px-Welt_TV_Logo_2016.svg.png',
+                category: 'Germany', country: 'DE', url: 'https://w-live2weltcms.akamaized.net/hls/live/2041019/Welt-LivePGM/index.m3u8',
+                type: 'HLS' },
+            { id: 'ruv', name: 'RUV', logo: 'https://i.imgur.com/vxaSn1K.png', category: 'Iceland', country: 'IS',
+                url: 'https://ruv-web-live.akamaized.net/streymi/ruverl/ruverl.m3u8', type: 'HLS' },
+            { id: 'tg4', name: 'TG4',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/TG4_logo.svg/1024px-TG4_logo.svg.png',
+                category: 'Ireland', country: 'IE', url: 'https://dx4452e0qv6r9.cloudfront.net/tg4_vod_national.m3u8', type: 'HLS' },
+            { id: 'alhurra', name: 'Al-Hurra', logo: 'https://i.imgur.com/0izeu5z.png', category: 'Iraq', country: 'IQ',
+                url: 'https://mbnvvideoingest-i.akamaihd.net/hls/live/1004673/MBNV_ALHURRA_MAIN/playlist.m3u8', type: 'HLS' },
+            { id: 'press-tv', name: 'Press TV', logo: 'https://i.imgur.com/X3YP2Gg.png', category: 'Iran', country: 'IR',
+                url: 'https://cdnlive.presstv.ir/cdnlive/smil:cdnlive.smil/playlist.m3u8', type: 'HLS' },
+            { id: 'kan11', name: 'Kan 11',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Kan11Logo.svg/640px-Kan11Logo.svg.png',
+                category: 'Israel', country: 'IL', url: 'https://kan11.media.kan.org.il/hls/live/2024514/2024514/master.m3u8',
+                type: 'HLS' },
+            { id: 'ndtv-india', name: 'NDTV India', logo: 'https://i.imgur.com/QjJYohG.png', category: 'India', country: 'IN',
+                url: 'https://ndtvindiaelemarchana.akamaized.net/hls/live/2003679/ndtvindia/master.m3u8', type: 'HLS' },
+            { id: 'abp-news', name: 'ABP News', logo: 'https://i.imgur.com/DKHUFVQ.png', category: 'India', country: 'IN',
+                url: 'https://abplivetv.pc.cdn.bitgravity.com/httppush/abp_livetv/abp_abpnews/master.m3u8', type: 'HLS' },
+            { id: 'cnn-indonesia', name: 'CNN Indonesia', logo: 'https://imgur.com/MpxTMiP', category: 'Indonesia',
+                country: 'ID', url: 'http://live.cnnindonesia.com/livecnn/smil:cnntv.smil/playlist.m3u8', type: 'HLS' },
+        ];
+
+        // ==================== STATE ====================
+        let currentHls = null;
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let previousState = null;
+        let currentChannelUrl = null;
+        let liveOnlyMode = true;
+        let isCheckingAll = false;
+
+        // Channel status: 'unknown' | 'checking' | 'live' | 'offline'
+        let channelStatus = {};
+        ALL_CHANNELS.forEach(c => { channelStatus[c.id] = 'unknown'; });
+
+        const video = document.getElementById('videoPlayer');
+
+        // ==================== INIT ====================
+        function init() {
+            const categories = ['all', ...new Set(ALL_CHANNELS.map(c => c.category))];
+            const countries = new Set(ALL_CHANNELS.map(c => c.country));
+
+            document.getElementById('totalChannels').textContent = ALL_CHANNELS.length;
+            document.getElementById('liveOnlyToggle').checked = true;
+            liveOnlyMode = true;
+
+            renderCategories(categories);
+            updateStats();
+            renderChannels(ALL_CHANNELS);
+
+            // Auto-check all channels on load
+            setTimeout(() => checkAllChannels(), 500);
+        }
+
+        function updateStats() {
+            const live = Object.values(channelStatus).filter(s => s === 'live').length;
+            const offline = Object.values(channelStatus).filter(s => s === 'offline').length;
+            const checking = Object.values(channelStatus).filter(s => s === 'checking').length;
+
+            document.getElementById('liveCount').textContent = live;
+            document.getElementById('offlineCount').textContent = offline;
+            document.getElementById('checkingCount').textContent = checking;
+            document.getElementById('channelCount').textContent =
+                liveOnlyMode ? `(Showing ${live} live channels)` : `(${ALL_CHANNELS.length} total)`;
+        }
+
+        // ==================== CHECK CHANNEL STATUS ====================
+        async function checkChannelStatus(channel) {
+            if (!channel.url) {
+                channelStatus[channel.id] = 'offline';
+                return 'offline';
+            }
+
+            // Skip YouTube/Twitch (can't check directly)
+            if (channel.url.includes('youtube.com') || channel.url.includes('twitch.tv') ||
+                channel.url.includes('dailymotion.com')) {
+                channelStatus[channel.id] = 'live'; // Assume live for external
+                return 'live';
+            }
+
+            channelStatus[channel.id] = 'checking';
+            updateStats();
+            updateChannelCardUI(channel.id);
+
+            try {
+                // Try to fetch the stream manifest
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+                const response = await fetch(channel.url, {
+                    method: 'HEAD',
+                    mode: 'no-cors',
+                    signal: controller.signal,
+                });
+
+                clearTimeout(timeoutId);
+                channelStatus[channel.id] = 'live';
+                return 'live';
+            } catch (error) {
+                // If HEAD fails, try a small GET request for .m3u8
+                if (channel.url.includes('.m3u8')) {
+                    try {
+                        const controller2 = new AbortController();
+                        const timeoutId2 = setTimeout(() => controller2.abort(), 6000);
+
+                        const response = await fetch(channel.url, {
+                            method: 'GET',
+                            signal: controller2.signal,
+                        });
+                        clearTimeout(timeoutId2);
+
+                        if (response.ok) {
+                            const text = await response.text();
+                            if (text.includes('#EXTINF') || text.includes('#EXTM3U')) {
+                                channelStatus[channel.id] = 'live';
+                                return 'live';
+                            }
+                        }
+                    } catch (e) {
+                        // Failed
+                    }
+                }
+
+                channelStatus[channel.id] = 'offline';
+                return 'offline';
+            }
+        }
+
+        async function checkAllChannels() {
+            if (isCheckingAll) return;
+            isCheckingAll = true;
+
+            document.getElementById('btnRefreshAll').textContent = '⏳ Checking...';
+            document.getElementById('btnRefreshAll').disabled = true;
+
+            const batchSize = 5;
+            const allChannels = [...ALL_CHANNELS];
+
+            for (let i = 0; i < allChannels.length; i += batchSize) {
+                const batch = allChannels.slice(i, i + batchSize);
+                await Promise.all(batch.map(ch => checkChannelStatus(ch)));
+                updateStats();
+                renderChannels(getFilteredChannels());
+            }
+
+            isCheckingAll = false;
+            document.getElementById('btnRefreshAll').textContent = '🔄 Re-check All';
+            document.getElementById('btnRefreshAll').disabled = false;
+            showToast('✅ Channel check complete!');
+        }
+
+        function updateChannelCardUI(channelId) {
+            const card = document.querySelector(`[data-channel-id="${channelId}"]`);
+            if (!card) return;
+
+            const status = channelStatus[channelId];
+            const statusDot = card.querySelector('.status-dot');
+
+            card.classList.remove('offline', 'checking', 'hidden-card');
+            if (statusDot) statusDot.classList.remove('live', 'offline', 'checking');
+
+            if (status === 'live') {
+                if (statusDot) statusDot.classList.add('live');
+            } else if (status === 'offline') {
+                card.classList.add('offline');
+                if (statusDot) statusDot.classList.add('offline');
+                if (liveOnlyMode) card.classList.add('hidden-card');
+            } else if (status === 'checking') {
+                card.classList.add('checking');
+                if (statusDot) statusDot.classList.add('checking');
+            }
+        }
+
+        // ==================== TOGGLE LIVE ONLY ====================
+        function toggleLiveOnly() {
+            liveOnlyMode = document.getElementById('liveOnlyToggle').checked;
+            renderChannels(getFilteredChannels());
+            updateStats();
+        }
+
+        // ==================== FILTER ====================
+        function getFilteredChannels() {
+            let filtered = ALL_CHANNELS;
+
+            if (activeCategory !== 'all') {
+                filtered = filtered.filter(c => c.category === activeCategory);
+            }
+
+            if (searchQuery) {
+                filtered = filtered.filter(c =>
+                    c.name.toLowerCase().includes(searchQuery) ||
+                    c.category.toLowerCase().includes(searchQuery) ||
+                    c.country.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            if (liveOnlyMode) {
+                filtered = filtered.filter(c =>
+                    channelStatus[c.id] === 'live' || channelStatus[c.id] === 'checking' || channelStatus[c
+                        .id] === 'unknown'
+                );
+            }
+
+            return filtered;
+        }
+
+        function filterByCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.cat-pill').forEach(p => {
+                if (p.textContent === cat || (cat === 'all' && p.textContent === 'All')) p.classList.add(
+                    'active');
+            });
+            renderChannels(getFilteredChannels());
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            renderChannels(getFilteredChannels());
+        }
+
+        // ==================== RENDER ====================
+        function renderCategories(cats) {
+            document.getElementById('categories').innerHTML = cats.map(c =>
+                `<span class="cat-pill ${c === 'all' ? 'active' : ''}" onclick="filterByCategory('${c.replace(/'/g, "\\'")}')">${c === 'all' ? 'All' : c}</span>`
+            ).join('');
+        }
+
+        function renderChannels(channelList) {
+            const grid = document.getElementById('channelGrid');
+            updateStats();
+
+            if (channelList.length === 0) {
+                grid.innerHTML =
+                    '<div class="no-results">🚫 No live channels found. Try turning off "Live Only" or re-check.</div>';
+            } else {
+                grid.innerHTML = channelList.map(c => {
+                    const status = channelStatus[c.id] || 'unknown';
+                    const isOffline = status === 'offline';
+                    const isChecking = status === 'checking';
+                    const statusClass = status === 'live' ? 'live' : (status === 'offline' ? 'offline' :
+                        'checking');
+                    const hiddenClass = (liveOnlyMode && isOffline) ? ' hidden-card' : '';
+
+                    return `
+                    <div class="channel-card${isOffline ? ' offline' : ''}${isChecking ? ' checking' : ''}${hiddenClass}" 
+                         data-channel-id="${c.id}" 
+                         onclick="${isOffline ? '' : `playChannel('${c.id}')`}"
+                         style="${isOffline ? 'cursor:not-allowed;' : ''}">
+                        <span class="status-dot ${statusClass}"></span>
+                        <span class="stream-type">${c.type || 'HLS'}</span>
+                        <div class="channel-logo">
+                            <img src="${c.logo}" alt="${c.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" loading="lazy">
+                            <span class="logo-fallback" style="display:none;">${c.name.substring(0,2).toUpperCase()}</span>
+                        </div>
+                        <div class="channel-name">${c.name}</div>
+                        <div class="channel-meta">
+                            <img src="https://flagcdn.com/w20/${c.country.toLowerCase()}.png" class="country-flag" alt="${c.country}" onerror="this.style.display='none';" loading="lazy">
+                            ${c.category}
+                        </div>
+                        ${isOffline ? '<div style="font-size:9px;color:#e5534b;margin-top:3px;">● Offline</div>' : ''}
+                        ${isChecking ? '<div style="font-size:9px;color:#d2991d;margin-top:3px;">◉ Checking...</div>' : ''}
+                        ${status === 'live' ? '<div style="font-size:9px;color:#3fb950;margin-top:3px;">● Live</div>' : ''}
+                    </div>
+                `;
+                }).join('');
+            }
+        }
+
+        // ==================== PLAY ====================
+        function playChannel(channelId) {
+            const channel = ALL_CHANNELS.find(c => c.id === channelId);
+            if (!channel || !channel.url || channelStatus[channelId] === 'offline') return;
+
+            previousState = { channelId, searchQuery, activeCategory };
+            currentChannelUrl = channel.url;
+
+            if (currentHls) { currentHls.destroy();
+                currentHls = null; }
+            video.src = '';
+
+            document.getElementById('nowPlaying').textContent = channel.name;
+            document.getElementById('streamInfo').textContent = channel.url;
+            document.getElementById('backBtn').classList.add('show');
+            document.getElementById('loadingSpinner').classList.add('show');
+            document.getElementById('btnExternal').style.display = 'none';
+            hideError();
+
+            document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('playerWrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            if (Hls.isSupported() && (channel.url.includes('.m3u8') || channel.url.includes('.ts') || channel.type ===
+                    'HLS')) {
+                currentHls = new Hls({ enableWorker: true, lowLatencyMode: false });
+                currentHls.loadSource(channel.url);
+                currentHls.attachMedia(video);
+                currentHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    video.play().catch(() => {});
+                    document.getElementById('loadingSpinner').classList.remove('show');
+                    channelStatus[channelId] = 'live';
+                    updateStats();
+                    updateChannelCardUI(channelId);
+                    showToast('✅ Live: ' + channel.name);
+                });
+                currentHls.on(Hls.Events.ERROR, (event, data) => {
+                    document.getElementById('loadingSpinner').classList.remove('show');
+                    if (data.fatal) {
+                        channelStatus[channelId] = 'offline';
+                        updateStats();
+                        updateChannelCardUI(channelId);
+                        renderChannels(getFilteredChannels());
+                        showError();
+                        currentHls.destroy();
+                    }
+                });
+            } else {
+                video.src = channel.url;
+                video.play().catch(() => {});
+                document.getElementById('loadingSpinner').classList.remove('show');
+                video.onerror = () => {
+                    channelStatus[channelId] = 'offline';
+                    updateStats();
+                    updateChannelCardUI(channelId);
+                    renderChannels(getFilteredChannels());
+                    showError();
+                };
+            }
+        }
+
+        function openExternal() {
+            if (currentChannelUrl) {
+                window.open(currentChannelUrl, '_blank');
+            }
+        }
+
+        function goBack() {
+            document.getElementById('backBtn').classList.remove('show');
+            document.getElementById('nowPlaying').textContent = 'Select a channel';
+            document.getElementById('streamInfo').textContent = 'No stream selected';
+            document.getElementById('btnExternal').style.display = 'none';
+            if (currentHls) { currentHls.destroy();
+                currentHls = null; }
+            video.src = '';
+            currentChannelUrl = null;
+            if (previousState) {
+                activeCategory = previousState.activeCategory || 'all';
+                searchQuery = previousState.searchQuery || '';
+                document.getElementById('searchInput').value = searchQuery;
+                renderChannels(getFilteredChannels());
+            }
+            hideError();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retryStream() {
+            if (previousState && previousState.channelId) playChannel(previousState.channelId);
+        }
+
+        function showError() {
+            document.getElementById('errorOverlay').classList.add('show');
+        }
+
+        function closeError() {
+            document.getElementById('errorOverlay').classList.remove('show');
+        }
+
+        function hideError() {
+            document.getElementById('errorOverlay').classList.remove('show');
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        // ==================== KEYBOARD ====================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') goBack();
+            if (e.ctrlKey && e.key === 'k') { e.preventDefault();
+                document.getElementById('searchInput').focus(); }
+        });
+
+        // ==================== PERIODIC CHECK ====================
+        // Re-check offline channels every 60 seconds
+        setInterval(() => {
+            const offlineChannels = ALL_CHANNELS.filter(c => channelStatus[c.id] === 'offline' && c.url);
+            if (offlineChannels.length > 0 && !isCheckingAll) {
+                offlineChannels.forEach(ch => checkChannelStatus(ch).then(() => {
+                    updateStats();
+                    updateChannelCardUI(ch.id);
+                    renderChannels(getFilteredChannels());
+                }));
+            }
+        }, 60000);
+
+        // ==================== START ====================
+        init();
+        console.log('✅ See TV - Auto Live Detection');
+        console.log('📺 Total Channels:', ALL_CHANNELS.length);
+        console.log('🔴 Live Only Mode:', liveOnlyMode);
+    </script>
+</body>
+</html>
